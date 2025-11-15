@@ -1,6 +1,7 @@
 from pages.basepage import BasePage
 from playwright.sync_api import Page
 from config.settings import settings
+from pages.product_details import ProductDetails
 
 class HomePage(BasePage):
     def __init__(self, page: Page):
@@ -23,3 +24,15 @@ class HomePage(BasePage):
         self.page.wait_for_load_state(state="networkidle")
         productTitle = self.productItems.locator(".product-title", has_text=productName)
         return productTitle
+    
+    def select_product(self, productName: str):
+        productTitle = self.productItems.filter(has_text=productName)
+        product = productTitle.locator(".product-title a")
+        product.click()
+        return productName
+    
+    def add_product_to_cart(self, productName: str):
+        productTitle = self.productItems.filter(has_text=productName)
+        addToCartButton = productTitle.locator("button.product-box-add-to-cart-button")
+        addToCartButton.click()
+        self.page.goto("https://demo.nopcommerce.com/build-your-own-computer")
